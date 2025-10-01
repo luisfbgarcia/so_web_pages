@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Programação Sistema com Pipes</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY TEXT="#000000" BGCOLOR="#FFFFFF">
+<H1>Programação Sistema com Pipes e Redireção</H1>
+
+<HR CLASS = "hrMain">
+
+<UL>
+
+<LI>O programa seguinte redireciona o standard output para um ficheiro e executa o comando ls -l. A listagem produzida por este comando será armazenada no ficheiro.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;fcntl.h&gt;
+
+int main(){
+  int fd;
+
+  fd = open("output_ls.txt", O_CREAT | O_WRONLY | O_TRUNC, S_IRWXU);
+
+  dup2(fd, STDOUT_FILENO );
+
+  close( fd );
+  
+  execlp( "ls", "ls", "-l", (char *) NULL);
+  
+  printf("Esta instrução nunca será executada!\n");
+  
+  return 0;
+}
+</PRE></CODE>
+
+<LI>O programa seguinte realiza a mesma operação que o anterior mas através de um processo filho.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;fcntl.h&gt;
+
+int main(){
+  int i, pid, childPid, fd;
+  
+  pid=fork();
+  if( pid == 0 ){
+
+    fd = open("output_ls.txt",  O_CREAT | O_WRONLY | O_TRUNC, S_IRWXU);
+
+    dup2(fd, STDOUT_FILENO );
+
+    close( fd );
+
+    execlp( "ls", "ls", "-l", (char *) NULL);
+
+    printf("Esta instrução nunca será executada!\n");
+    
+  }
+  else{
+
+    wait(&childPid);
+
+    printf("Programa executado! Posso continuar...\n");
+  }
+  
+  return 0;
+}
+</PRE></CODE>
+
+<LI>O programa seguinte executa o comando ls -l | more. Para isso é criado um pipe e redirecionado o standard output do processo filho, que executa o programa ls -l, e o standard input do processo pai, que executa o programa more. 
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;fcntl.h&gt;
+
+int main(){
+  int i, pid, childPid, fd[2];
+
+  pipe(fd);
+  
+  pid=fork();
+  if( pid == 0 ){
+
+    dup2(fd[1], STDOUT_FILENO);
+
+    close( fd[0] );
+    close( fd[1] );
+
+    execlp( "ls", "ls", "-l", (char *) NULL);
+    
+  }
+  else{
+
+    wait(&childPid);
+
+    dup2(fd[0], STDIN_FILENO);
+
+    close( fd[0] );
+    close( fd[1] );
+
+    execlp( "more", "more", (char *) NULL);
+    
+  }
+  
+  return 0;
+}
+
+</PRE></CODE>
+
+<LI>No programa seguinte o processo pai não faz nada. Os comandos são executados por processos filhos.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;fcntl.h&gt; 
+
+int main(){
+  int i, pid, childPid, fd[2];
+
+  pipe(fd);
+  
+  pid=fork();
+  if( pid == 0 ){
+
+    dup2(fd[1], STDOUT_FILENO);
+
+    close( fd[0] );
+    close( fd[1] );
+
+    execlp( "ls", "ls", "-l", (char *) NULL);
+    
+  }
+  else{
+
+    pid=fork();
+    if( pid == 0 ){
+
+      dup2(fd[0], STDIN_FILENO);
+
+      close( fd[0] );
+      close( fd[1] );
+
+      execlp( "more", "more", (char *) NULL);
+      
+    }
+    else{
+
+      close( fd[0] );
+      close( fd[1] );
+      
+      wait(&childPid);
+      wait(&childPid);
+    }
+    
+  }
+  
+  return 0;
+}
+
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrMain">
+
+<P CLASS=notes>Última revisão efectuada em 01/10/20</P>
+
+</BODY>
+
+</HTML>

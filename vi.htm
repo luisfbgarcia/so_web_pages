@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Editor de Texto vi</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY>
+
+
+<H1>Editor de Texto vi</H1>
+
+<HR CLASS = hrMain>
+
+<P>Noção de Ficheiro
+<UL>
+<LI>Função:guardar dados
+<LI>Sequência de bytes
+<LI>Ficheiros de texto: cada byte corresponde a um caracter
+<LI>Nome + Extensão
+<LI>No nome não devem ser utilizados os caracteres: / & ; $
+<LI>Devem ser utilizados apenas: letras números .  - _
+<LI>A extensão indica o tipo do ficheiro ( prog.c, prog.cpp, prog.bas, fich.txt, fich.doc)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Os modos do vi</P>
+<UL>
+<LI>Existem três modos de trabalho no vi: modo comando, modo inserção e modo ex
+<LI>Conforme o modo em que estamos a trabalhar assim as operações que podemos efectuar
+<LI>Modo comando: permite executar comandos sobre o ficheiro
+<LI>Modo ex: permite executar comandos ex sobre o ficheiro (barra de estado)
+<LI>Modo inserção: permite inserir texto no ficheiro
+</UL>	
+
+<HR CLASS = hrSection>
+
+<P>Entrar e Sair do vi</P>
+<UL>
+<LI>vi <nome do ficheiro> (chama o vi e abre o ficheiro indicado)
+<LI>:q! (sair sem guardar alterações)
+<LI>:wq (sair e guardar alteações)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Manipulação de ficheiros</P>
+<UL>
+<LI>:e <nome do ficheiro> (edita o ficheiro indicado)
+<LI>:w (grava o ficheiro em utilização)
+<LI>:w! (grava o ficheiro e sobrepõe caso exista)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Inserir Texto</P>
+<UL>
+<LI>i (inserir texto antes do cursor)
+<LI>a (inserir texto depois do cursor)
+<LI>o (abrir uma linha por baixo da linha actual)
+<LI>J (juntar a linha actual à linha seguinte)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Apagar Texto</P>
+<UL>
+<LI>ndd (apaga a próximas n linhas do ficheiro, incluindo a actual; dd apaga uma linha)
+<LI>nx (apaga os próximos n caracteres , incluindo o caracter onde o cursor se encontra; x apaga 1 
+caracter)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Copiar e Colar</P>
+<UL>
+<LI>nyy (copia n linhas para memória)
+<LI>np (cola n vezes o conteúdo do buffer depois da linha actual)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Desfazer
+<UL>
+<LI>u - desfaz a última alteração
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Posicionar no Texto</P>
+<UL>
+<LI>C-F (avança um écrã)
+<LI>C-B (recua um écrã)
+<LI>1G (vai para o inicio do ficheiro)
+<LI>G (vai para o fim do ficheiro)
+<LI>nG (vai para a linha n)
+<LI>0 (vai para o principio da linha)
+<LI>$ (vai para o fim da linha)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Procurar e Substituir</P>
+<UL>
+<LI>/string (procura a proxima linha que contenha a string/palavra indicada)
+<LI>?string (procura a linha anterior que contenha a string/palavra indicada)
+<LI>n (repete a última procura)
+<LI>:n,m s/string1/string2/gc (substitui desde a linha n ate a linha m a string1 pela string2; opção g 
+substitui todas as ocurrências da string1 na linha; a opção c pede confirmação antes da substituição)   
+</UL>   
+
+<HR CLASS = hrMain>
+
+<P CLASS=notes>Última revisão efectuada em 02/10/2018</P>
+
+</BODY>
+
+
+
+</HTML>
+
+
+
+
+

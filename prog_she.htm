@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Programação com a Shell</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY TEXT="#000000" BGCOLOR="#FFFFFF">
+<H1>Programação com a Shell</H1>
+
+<HR CLASS = "hrMain">
+
+<P>Criação de um programa da shell</P>
+
+<UL>
+<LI>Programa da shell - programa constituido por comandos UNIX (batch file, shell script)
+<LI>Para criar um programa da shell introduza os vários comandos UNIX num ficheiro, por exemplo denominado prog.sh:
+<PRE><CODE>
+#!/bin/bash
+echo "Ola"
+echo "Ola"
+echo "Ola" 
+</PRE></CODE>
+
+<LI>Depois da criação do programa é necessário colocar permissões de execução no ficheiro:
+
+<PRE><CODE>
+chmod u+x prog.sh
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Variáveis nos ficheiros da shell</P>
+
+<UL>
+<LI>Um exemplo simples de utilização de uma variável. Atenção que não devem ser utilizados espaços entre a variável, o sinal de igual e o valor atribuido:
+
+<PRE><CODE>
+#!/bin/bash
+nome="Manuel"
+echo $nome
+</PRE></CODE>
+
+<LI>Outro exemplo de utilização de uma variável: 
+<PRE><CODE>
+#!/bin/bash
+echo "Qual o teu nome"
+read nome
+echo "Ola" $nome
+</PRE></CODE>
+
+<LI>As variáveis nos ficheiros da shell não precisam de ser declaradas e são todas do tipo string.
+
+<LI>Exemplos de variáveis já definidas no sistema: PATH, HOME. Execute os seguintes comandos na linha de comandos:
+<PRE><CODE>
+echo $HOME
+echo $PATH
+</PRE></CODE>
+
+<LI>O comando set permite visualizar todas as variáveis do sistema
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Argumentos dos programas da shell</P>
+
+<UL>
+<LI>Um programa da shell pode receber argumentos através da linha de comando. O programa acede a estes valores através dos parâmetros posicionais: $1, $2, $3, ...
+
+<LI>O programa seguinte mostra no ecrã o parâmetro passado na linha de comando
+<PRE><CODE>
+#!/bin/bash
+echo "Ola" $1
+</PRE></CODE>
+
+<LI>Exemplo de um programa da shell que mostra os 9 argumentos passados através da linha de comando
+<PRE><CODE>
+#!/bin/bash
+echo "O primerio parametro e " $1
+echo "..." $2
+echo "..." $3
+echo "..." $4
+echo "..." $5
+echo "..." $6
+echo "..." $7
+echo "..." $8
+echo "..." $9
+</PRE></CODE>
+
+<LI>Semelhante ao anterior mas neste caso os parâmetros são todos escritos numa só linha
+<PRE><CODE>
+#!/bin/bash
+echo $1 $2 $3 $4 $5 $6 $7 $8 $9
+</PRE></CODE>
+
+<LI>Igual ao anterior. A variável $* contém todos os argumentos.
+<PRE><CODE>
+#!/bin/bash
+echo $*
+</PRE></CODE>
+
+<LI>Exemplo de um programa da shell que mostra o nome do próprio programa e o número de argumentos deste:
+<PRE><CODE>
+#!/bin/bash
+echo "O nome deste ficheiro da shell e " $0
+echo "O numero de argumentos e " $#
+</PRE></CODE>
+
+<LI>Quando o programa recebe mais do que 9 parâmetros então deve ser utilizado o comando shift para o acesso aos parâmetros adicionais.
+</UL>
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Saída de um programa como argumento de um comando</P>
+<UL>
+<LI>Execute os seguintes comandos na linha de comando: 
+<PRE><CODE>
+echo "Neste preciso momento estamos a " `date`
+echo "O numero de ficheiros nesta directoria e " `ls | grep -v '^d' | wc -l`  
+</PRE></CODE>
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Estruturas de controlo nos programas da shell</P>
+<UL>
+<LI>A estrutura if
+<UL>
+<LI>Neste exemplo são solicitadas duas palavra ao utilizador. Em seguida o programa verifica se as duas palavra são iguais ou não e fornece a sua conclusão ao utilizador. Os espaços na condição do if devem ser sempre colocados como se apresenta no exemplo.
+<PRE><CODE>
+#!/bin/bash
+echo "Indique uma palavra"
+read  palavra1
+echo "Indique outra palavra"
+read  palavra2
+if test $palavra1 = $palavra2 
+then
+   echo "Sao iguais!"
+else
+   echo "Sao diferentes!"
+fi
+</PRE></CODE>
+
+<LI>Igual ao anterior mas utilizando uma sintaxe alternativa na expressão que compara as duas palavras. Os espaços na condição do if devem ser sempre colocados como se apresenta no exemplo.
+
+<PRE><CODE>
+#!/bin/bash
+echo "Indique uma palavra"
+read  palavra1
+echo "Indique outra palavra"
+read  palavra2
+if [ $palavra1 = $palavra2 ]
+then
+   echo "Sao iguais!"
+else
+   echo "Sao diferentes!"
+fi
+</PRE></CODE>
+
+<LI>Programa que solicita o nome de um ficheiro ao utilizador e depois verifica a sua existência
+<PRE><CODE>
+#!/bin/bash
+echo "Indique o nome de um ficheiro"
+read nomeFicheiro
+if [ -f $nomeFicheiro ]; then
+   echo "O ficheiro existe!"
+else
+   echo "O ficheiro nao existe!"
+fi
+</PRE></CODE>
+
+<LI>Programa que verifica se o primeiro número fornecido pelo utilizador é igual a 4 e o segundo igual a 3
+<PRE><CODE>
+#!/bin/bash
+echo "Descubra os numeros!"
+echo "Indique um numero"
+read numero1
+echo "Indique outro numero"
+read numero2
+if [ $numero1 = 4 -a $numero2 = 3 ]; then
+   echo "Acertou!"
+else
+   echo "Nao Acertou!"
+fi
+</PRE></CODE>
+</UL>
+
+<LI>A estrutura case
+<UL>
+<LI>Neste programa é solicitado um número ao utilizador e em seguida escrito no ecrã o dia da semana correspondente
+<PRE><CODE>
+#!/bin/bash
+echo "Indique um numero"
+read dia
+case $dia in
+  1) echo "Domingo";;
+  2) echo "Segunda";;
+  3) echo "Terca";;
+  4) echo "Quarta";;
+  5) echo "Quinta";;
+  6) echo "Sexta";;
+  7) echo "Sabado";;
+  *) echo "Indique um numero entre 1 e 7 inclusive";;
+esac
+</PRE></CODE>
+</UL>
+
+<LI>A estrutura for
+<UL>
+<LI>Este programa escreve no ecrã os números de 1 a 5 por extenso
+<PRE><CODE>
+#!/bin/bash
+echo "Vou contar ate cinco!"
+for i in um dois tres quatro cinco; do
+   echo $i
+done
+</PRE></CODE>
+
+<LI>Este programa lista no ecrã o nome das sub-directorias e ficheiros existentes na directoria corrente
+<PRE><CODE>
+#!/bin/bash
+echo "Vou listar as subdirectorias e ficheiros!"
+for i in *; do
+   echo "--->" $i
+done
+</PRE></CODE>
+
+<LI>Este programa conta o número de sub-directorias e ficheiros existentes na directoria corrente
+
+<PRE><CODE>
+#!/bin/bash
+echo "Vou contar o numero de sub-directorias e ficheiros na directoria corrente"
+c=0
+for i in *; do
+    c=`expr $c + 1`
+done
+echo "O numero de ficheiros e " $c
+</PRE></CODE>
+</UL>
+
+
+
+<LI>A estrutura while
+<UL>
+<LI>Este programa permanece num ciclo até o utilizador responder Nao
+<PRE><CODE>
+#!/bin/bash
+echo "Vai entrar num ciclo..."
+resposta="Sim"
+while [ ! $resposta = "Nao" ]; do
+   echo "Quer continuar?"
+   read resposta
+done
+</PRE></CODE>
+
+</UL>
+
+</UL>
+
+<P>Processamento das Opções Passadas na Linha de Comando</P>
+
+<UL>
+<LI>Este programa utiliza o comando getops para validar as opções passadas ao programa através da linha de comando. Neste caso são indicadas como válidas as opções -l e -i. Quaisquer outras opções são assinaladas como inválidas. As várias opções válidas vão sendo colocadas na variável ARG. Após o ciclo while é efectuado um shift dos argumentos de modo a ser possível o acesso aos argumentos que se encontram depois das opções. Experimente chamar o programa com as seguintes linhas de comando:
+<UL>
+<LI>prog -l -i fich1.txt fich2.txt
+<LI>prog -li fich1.txt fich2.txt
+<LI>prog -lx fich1.txt fich2.txt
+</UL>
+<PRE><CODE>
+#!/bin/bash
+while getopts li ARG
+do
+    echo $ARG
+done
+
+shift `expr $OPTIND - 1`
+echo $*
+</PRE></CODE>
+
+<LI>Neste programa são utilizadas variáveis que memorizam as opções escolhidas pelo utilizador. Após o ciclo while o programa sabe quais as opções introduzidas e possui em $1, $2, ... os restantes argumentos passados ao programa, normalmente nomes de ficheiros
+
+<PRE><CODE>
+#!/bin/bash
+LISTAR=FALSE
+INTERACTIVO=FALSE
+while getopts li OPCAO
+do
+    case $OPCAO in
+	l) LISTAR=TRUE;;
+	i) INTERACTIVO=TRUE;;
+    esac
+done
+shift `expr $OPTIND - 1`
+
+if [ $LISTAR = TRUE ] 
+then
+    echo "Listar"
+fi
+
+if [ $INTERACTIVO = TRUE ]
+then
+    echo "Interactivo"
+fi
+</PRE></CODE>
+
+</UL>
+
+<P>Funçoes na shell</P>
+<UL>
+<LI>Este programa define uma funçao denominada MostraMensagem. Esta função e chamada três vezes no programa principal
+<PRE><CODE>
+#!/bin/bash
+
+MostraMensagem(){
+echo "Ola"
+}
+
+
+MostraMensagem
+MostraMensagem
+MostraMensagem
+</PRE></CODE>
+
+<LI>No programa seguinte a função MostraMensagem passou a utilizar um parâmetro. A passagem de parâmteros para as funções é semelhante à passagem de parâmetros para os programas. O primeiro parâmetro é $1, o segundo $2, ...
+
+<PRE><CODE>
+#!/bin/bash
+
+MostraMensagem(){
+case $1 in
+    1) echo "Bom dia!";;
+    2) echo "Boa noite!";;
+esac
+}
+
+
+MostraMensagem 1
+MostraMensagem 2
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrMain">
+
+<P CLASS=notes>Última revisão efectuada em 28/10/2018</P>
+
+</BODY>
+
+</HTML>
+
+
+

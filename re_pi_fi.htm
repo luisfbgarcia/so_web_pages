@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Redirecção, Pipes e Filtros</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY>
+
+<H1>Redirecção, Pipes e Filtros</H1>
+<HR CLASS = hrMain>
+
+<P>Canais de Entrada e Saída dos Processos</P>
+
+<UL>
+<LI>Cada processo possui por defeito três canais para interacção com o exterior:
+<UL>
+<LI>1 canal de entrada denominado standard input (stdin); por defeito o stdin de um processo é o teclado;este canal também é identificado com o número 0
+<LI>2 canais de sída denominados standard output (stdout) e standard error (stderr); por defeitos estes dois canais são o ecrã; estes canais são identificados com os números 1 e 2 respectivamente
+</UL>
+<LI>Como exemplo correr o programa sort:
+<PRE><CODE>
+sort
+cao
+baleia
+aguia
+C-d
+aguia
+baleia
+cao
+</PRE></CODE>
+<LI>Neste exemplo o comando sort aceita os dados do teclado (stdin), ordena-os e depois mostra o resultado no ecrã (stdout)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Redirecção dos Canais de Entrada e Saída de um Processo</P>
+<UL>
+<LI>Redireccionar o stdin de um processo (o canal de entrada já não é o teclado mas um ficheiro)
+<UL>
+<LI> sort < fich.txt (os dados para ordenar não são fornecidos através do teclado mas através do ficheiro fich.txt)
+</UL>
+<LI>Redireccionar o stdout de um processo (o canal de saída já não é o ecrã mas um ficheiro)
+<UL>
+<LI>ls > listagem.txt (a listagem da directoria já não é escrita no ecrã mas sim no ficheiro listagem.txt)
+<LI>date > fich.txt (apaga o conteúdo do ficheiro e guarda a saída do comando)
+<LI>date >> fich.txt (acrescenta ao ficheiro a saída do comando)
+</UL>
+<LI>Redireccionar o stdin e o stdout de um processo (ambos os canais, de entrada e saída são alterados)
+<UL>
+<LI>sort < fich.txt > fich.ord (o resultado da ordenação é guardada no ficheiro denominado fich.ord)
+</UL>
+<LI>Exercício: Guardar num ficheiro denominado listagem.ord uma listagem da directoria corrente ordenada pelo tamanho dos ficheiros existentes na directoria:
+<UL>
+<LI>ls -l > listagem.txt
+<LI>sort +4 < listagem.txt > listagem.ord
+</UL> 
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Pipes</P>
+<UL>
+<LI>Um pipe permite ligar o stdout de um processo ao stdin de outro processo
+<UL>
+<LI>ls -l | sort +4 > listagem.ord (o pipe introduzido no comando liga o stdout do comando ls -l ao stdin do comando sort; assim evita-se a criação do ficheiro intermédio listagem.txt; no final a saída do comando sort é armazenada no ficheiro listagem.ord) 
+</UL>
+<LI>O comando anterior é denominado pipeline pois é composto por vários comandos simples ligados através de pipes
+<P ALIGN=CENTER><IMG SRC="rp_pi.jpg" ALT="Dois comandos ligados através de um pipe"></P>
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Filtros</P>
+<UL>
+<LI>Os filtros são comandos que aceitam dados através do standard input, ou através de ficheiros, processam estes dados e finalmente produzem uma saída com base nestes dados.
+<LI>O comando sort é um filtro pois aceita um conjunto de linhas (entrada de dados), ordena as linhas (processamento dos dados) e finalmente apresenta as linhas ordenadas no ecrã (saída dos dados)
+<LI>O comando wc também é um exemplo de um filtro pois aceita um ficheiro de texto (entrada de dados), conta o número de linhas, palavras e caracteres (processamento de dados), e finalmente apresenta estes resultados no ecrã (saída de dados)
+<LI>Existem mais exemplos: tail, head, grep, cut, tr, uniq, sed, awk, ...
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>O Filtro sort<P>
+<UL>
+<LI>ls -l | sort +4 (o sort ordena por ordem crescente da coluna 4 a listagem que recebe no stdin e mostra o resultado no stdout; o número das colunas são: 0, 1, 2, 3, 4, ...)
+<LI>ls -l | sort +4 -r (a mesma operação mas com ordenação decrescente)
+<LI>Criar um ficheiro fich.txt com os seguintes números em cada linha: 1, 4, -5, -99
+<LI>sort -g fich.txt (considera os elementos como números)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>O Filtro uniq<P>
+<UL>
+<LI>O filtro uniq elimina linhas repetidas de um ficheiro desde que estas se encontrem seguidas no ficheiro
+<LI>Criar um ficheiro fich.txt com as seguintes palavras em cada linha: cão, elelefante, lobo, cão, lobo
+<LI>uniq fich.txt (não remove as palavras duplicadas porque não se encontram seguidas no ficheiro)
+<LI>sort fich.txt | uniq (remove as palavras duplicadas porque a ordenação coloca as palavras iguais a seguir umas às outras)
+<LI>sort fich | uniq -c (igual ao anterior mas também coloca antes da palavra o número de vezes que esta está repetida)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>O Filtro cut<P>
+<UL>
+<LI>O filtro cut permite remover determinadas secções verticais de um ficheiro
+<LI>Criar um ficheiro vendas.txt com quatro campos separados por tabulações: cliente, localidade, produto, montante; atenção: entre cada campo só deve ser colocadoo uma tabulação; introduzir 4 registos neste ficheiro:
+
+<PRE><CODE>
+cliente localidade      produto montante
+X       Beja            xx      2000
+Y       Serpa           yy      3000
+Z       Lisboa          zz      4000  
+K       Beja            kk      1000  
+</PRE></CODE>
+
+<LI>cut -f 1 vendas.txt (mostra apenas o primeiro campo do ficheiro; os números dos campos são: 1, 2, 3, 4, ...) 
+<LI>cut -f 1,2 vendas.txt (mostra o primeiro e o segundo campo do ficheiro)
+<LI>cut -f 1-3 vendas.txt (mostra desde o primeiro até ao terceiro campo do ficheiro)
+<LI>ypcat passwd | cut -d ':' -f 1 (mostra o primeiro campo do ficheiro de passwords ou seja o nome dos vários utilizadores do sistema; o delimitador dos campos é :) 
+<LI>cut -f 1,2 --output-delimiter=':'  vendas.txt (mostra o primeiro e segundo campo do ficheiro mas agora separados pelos :)
+<LI>cut -c 1,2,3 vendas.txt (mostra os três primeiros caracteres de cada linha do ficheiro)
+<LI>cut -c 1-3 vendas.txt (igual ao anterior)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>O Filtro tr<P>
+<UL>
+<LI>O filtro tr transforma ou apaga determinados caracteres que lhe são fornecidos através do stdin. 
+<LI>cat frasesPublico10000.txt | tr a-z A-Z | more (mostra no ecrã o ficheiro frasesPublico10000.txt com as letras em maiúsculas)
+<LI>cat frasesPublico10000.txt| tr -s ' '  (tranforma cada bloco de espaços sucessivos num só espaço)
+<LI>cat vendas.txt | tr -s '\t' | cut -f 1-3 (se alguns campos do ficheiro vendas.txt estiverem separados por várias tabulações então deve ser utilizado o comando tr para eliminar as tabulações repetidas)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>O Filtro grep
+<UL>
+<LI>Este comando aceita várias linhas através do stdin, ou através dos ficheiros indicados como argumento, e escreve no ecrã apenas aquelas que satisfazem um determinado padrão
+<LI>grep Benfica frasesPublico10000.txt (mostra todas as linhas do ficheiro que contém a palavra Benfica)
+<LI>grep -n Sporting frasesPublico1000.txt (igual ao anterior mas agora para a palavra Sporting; a opção -n faz com que apareça também a indicação do número da linha)
+<LI>Utilização do grep numa pipeline:
+<UL>
+<LI>grep Lisboa frasesPublico10000.txt | more (mostra todas as linhas do ficheiro que contém a palavra Lisboa, página a página)
+<LI>grep Benfica frasesPublico10000.txt | wc -l (mostra o número de linhas com a palavra Benfica)
+<LI>grep Sporting frasesPublico10000.txt | wc -l (mostra o número de linhas com a palavra Sporting)
+</UL>
+<LI>grep -v de frasesPublico10000.txt (mostra as linhas do ficheiro que não contém a palavra de)
+<LI>grep -v de frasesPublico10000.txt | wc -l (conta o número destas linhas)
+<LI>grep -y benfica frasesPublico10000.txt (mostra as linhas do ficheiro que contém a palavra benfica independentemente desta estar escrita com letras minúsculas ou maiúsculas)
+<LI>Na especificação da palavra a encontrar também podem ser utilizador caracteres especiais; as expressões formadas são denominadas expressões regulares
+<LI>grep '^Benfica' frasesPublico10000.txt (mostra as linhas que contém logo no princípio a palavra Benfica
+<LI>grep 'Benfica$' frasesPublico10000.txt (mostra as linhas que contém logo no princípio a palavra Benfica
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Expressões Regulares</P>
+<UL>
+<LI>As expressões regulares são utilizadas por vários programas para a especificação de determinados padrões a encontrar
+<LI>O significado de cada caracter especial nas expressões regulares não é o mesmo que na shell
+<LI>Caracteres utilizados na construção de expressões regulares:
+<UL>
+<LI>c (vale pelo caracter indicado desde que não seja um caracter especial)
+<UL>
+<LI>grep Saddam frasesPublico10000.txt (linhas com a palavra Saddam)
+<LI>grep Beja frasesPublico10000.txt (linhas com a palavra Beja)
+<LI>grep operativo frasesPublico10000.txt 
+<LI>grep ' operativo' frasesPublico10000.txt 
+</UL>
+<LI>\c (utilizar esta barra quando o caracter é um dos caracteres especiais)
+<UL>
+<LI>grep '\$'  frasesPublico10000.txt (linhas do ficheiro com referências a montantes em escudos)  
+</UL>
+<LI>. (vale por qualquer caracter)
+<UL>
+<LI>grep 'Fórmula.' frasesPublico10000.txt (linhas do ficheiro com palavras começadas por Fórmula e terminadas com um qualquer caracter como Fórmula1, Fórmula2, ...)
+<LI>
+</UL>
+<LI>^ (inicio da linha)
+<UL>
+<LI>grep '^A' (mostra todas as linhas que começam com a letra A)
+</UL>
+<LI>$ (fim da linha)
+<UL>
+<LI>grep 'a$' frasesPublico10000.txt(mostra todas as linhas que terminam com a letra a)
+<LI>grep ' $' frasesPublico10000.txt(mostra todas as linhas que terminam com um espaço)
+<LI>grep '^$' frasesPublico10000.txt(mostra todas as linha vazias do ficheiro)
+</UL>
+<LI>[...] (qualquer um dos caracteres entre parentesis; é possível indicar intervalos)
+<UL>
+<LI>grep '[Cc]omputador'  frasesPublico10000.txt (mostra as linhas que contém a palavra computador quer esta comece em minúsculas ou maiúsculas)
+<LI>grep '[0-9]'  frasesPublico10000.txt (mostra as linhas que contém números)
+</UL>
+<LI>[^...] (qualquer um dos caracteres não entre parentesis)
+<UL>
+<LI>grep '^[^AO]'  frasesPublico10000.txt (frases que no inicio não contém a letra A ou O)  
+</UL> 
+<LI>r* (zero ou mais ocorrências da expressão regular r)
+<UL>
+<LI>grep '[A-Z]\-[0-9][0-9]*' frasesPublico10000.txt (mostra as linhas que contém nomes de aviões: F-16, B-52, ...)
+<LI>grep '[A-Z]\-*[0-9][0-9]*' frasesPublico10000.txt (neste caso o travessão passa a ser opcional)
+<LI>grep '^ *$' frasesPublico10000.txt (linhas que desde o inicio ao fim são constituidas apenas por espaços)
+</UL>
+</UL>
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>O filtro sed</P>
+
+<UL>
+<LI>O filtro sed permite efectuar alterações nas linhas de um ficheiro.
+<LI>As alterações podem ser efectuadas em todas as linhas do ficheiro:
+<UL>
+<LI>sed 's/Benfica/Sporting/g' frasesPublico10000.txt (substitui todas as ocorrências de Benfica por Sporting; o g (global) indica que todas as ocorrências da palavra na linha devem ser substituidas e não só a primeira)
+<LI>sed 's/Benfica/Sporting/g' frasesPublico10000.txt | grep 'Sporting' | wc -l (conta o número de ocorrências da palavra Sporting depois da substituição)
+<LI>sed 's/Benfica//g' frasesPublico10000.txt (remove a palavra Benfica)
+<LI>sed 's/Benfica//g' frasesPublico10000.txt | grep 'Benfica' | wc -l (conta o número de ocorrências da palavra Benfica depois da remoção: 0)
+<LI>head -10 frasesPublico10000.txt | sed 's/^Há//' (Das primeiras 10 linhas do ficheiro remove todas as palavras Há que se encontrem no inicio da linha)
+<LI>head -10 frasesPublico10000.txt | sed 's/português$//' (Das primeiras 10 linhas do ficheiro remove todas as palavras português que se encontrem no fim da linha)
+<LI> sed 's/^/Ola/' frasesPublico10000.txt (insere no inicio das linhas do ficheiro a palavra Ola)
+<LI> sed 's/$/Ola/' frasesPublico10000.txt (insere no fim das linhas do ficheiro a palavra Ola)
+<LI>sed 's/\t/ /g' frasesPublico10000.txt (substitui todos os tabs por espaços; o sed não aceita o símbolo \t e por isso o tab deve ser escrito carregando-se em ctrl-v seguido da tecla tab)
+<LI>sed 's/  */ /g' frasesPublico10000.txt (substitui as sequências de um ou mais espaços por um único espaço)
+</UL>
+
+<LI>As modificações podem ser efectuadas apenas em determinadas linhas do ficheiro.
+<UL> 
+<LI>sed '1s/Há/Ola/' frasesPublico10000.txt | more (efectua a substituição apenas na primeira linha)
+<LI> sed '1,6s/Há/Ola/' frasesPublico10000.txt | grep -n 'Há' (efectua a substituição no intervalo de linhas 1 a 6 inclusivé)
+<LI>sed '1,6!s/Há/Ola/' frasesPublico10000.txt | grep -n 'Há' (efectua a substituição nas linhas que não pertencem ao intervalo de linhas de 1 a 6)
+<LI>sed '6,$s/Há/Ola/' frasesPublico10000.txt | grep -n Há  (efectua a substituição na linha 6 e seguintes, até ao fim do ficheiro)
+<LI> sed '/Benfica/s/^/\t/' frasesPublico10000.txt | grep Benfica (coloca um tab no inicio das linhas que contêm a palavra Benfica;  o sed não aceita o símbolo \t e por isso o tab deve ser escrito carregando-se em ctrl-v seguido da tecla tab)
+<LI>sed '1d' frasesPublico10000.txt | wc -l (apaga a primeira linha do ficheiro)
+sed '$d' frasesPublico10000.txt | wc -l (apaga a última linha do ficheiro)    
+<LI>sed '/Benfica/d' frasesPublico10000.txt (todas as linhas que contêm a palavra Benfica são apagadas)
+<LI>sed '/Benfica/d' frasesPublico10000.txt | grep Benfica | wc -l (conta o número de linhas que contêm a palavra Benfica depois da remoção: 0)
+<LI>sed '/Benfica/,/Benfica/d' frasesPublico10000.txt | wc -l (apaga todas as linhas que se encontram entre cada par de palavras Benfica)
+<LI>sed -n '10,20p' frasesPublico10000.txt (escreve no ecrã as linhas do ficheiro que se situam entre a linha 10 e linha 20 inclusivé; a opção -n indica que não devem ser escritas todas as linhas do ficheiro no ecrã, mas apenas as indicadas no comando)
+<LI>sed '3q' frasesPublico.txt (escrever no ecrã as três primeiras linhas do ficheiro)
+<LI>sed '/primeiro/q' frasesPublico.txt (escreve as várias linhas do ficheiro até aparecer a palavra primeiro, quando tal acontece termina)    
+</UL>
+</UL>
+
+<HR CLASS = hrMain>
+
+<P CLASS=notes>Última revisão efectuada em 18/10/2018</P>
+
+</BODY>
+
+</HTML>
+
+
+
+
+
+

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Programação Sistema com Threads</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY TEXT="#000000" BGCOLOR="#FFFFFF">
+<H1>Programação Sistema com Threads</H1>
+
+<HR CLASS = "hrMain">
+
+<H2>Threads</H2>
+
+
+<UL>
+<LI>Um processo quando arranca já contém uma thread (principal) que é responsável por executar o programa.
+<LI>A thread principal pode criar novas threads que terão a responsabilidade de executar operações específicas.
+<LI>As novas threads podem criar outras threads.
+<LI>As threads de um processo partilham o mesmo espaço de memória, ou seja variáveis e código.
+<LI>Cada thread tem um identificador próprio.
+<LI>Cada thread é escalonada para correr no processador de forma independente das outras threads.
+</UL>
+
+<H2>Criação de Threads</H2>
+
+<UL>
+
+
+<LI>Neste exemplo, a thread principal cria duas threads, e cada qual irá executar uma função diferente. Cada thread escreve uma mensagem no ecrã indicando quem é. 
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+void  *thread1_function( void *ptr );
+void  *thread2_function( void *ptr );
+
+int main()
+{
+     pthread_t thread1, thread2;
+
+     //criação de duas threads, cada um com a sua função
+     pthread_create( &amp;thread1, NULL, thread1_function, (void*) NULL);
+     pthread_create( &amp;thread2, NULL, thread2_function, (void*) NULL);
+
+     //espera pelo término de cada uma das threads
+     pthread_join( thread1, NULL);
+     pthread_join( thread2, NULL); 
+	 
+     printf("Thread 1 terminou\n");
+     printf("Thread 2 terminou\n");
+	 
+     return 0;
+}
+
+void  *thread1_function( void *ptr )
+{ 
+     printf("Thread1\n");
+}
+
+void  *thread2_function( void *ptr )
+{
+     printf("Thread2\n");
+}
+
+</PRE></CODE>
+
+
+<LI>Neste programa são utilizadas variáveis globais para o envio de parâmetros às threads, estas utilizam também estas variáveis para o envio dos resultados à thread principal.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+void  *thread1_function( void *ptr );
+void  *thread2_function( void *ptr );
+
+//variáveis globais que são utilizadas para envio de parâmteros e receção de resultados 
+ int param1, param2;
+
+int main()
+{
+     pthread_t thread1, thread2;
+	
+     //variáveis são preenchidas com os parâmteros a passar às threads
+     param1 = 1;
+     param2 = 2;
+
+     pthread_create( &amp;thread1, NULL, thread1_function, (void*) NULL);
+     pthread_create( &amp;thread2, NULL, thread2_function, (void*) NULL);
+
+     pthread_join( thread1, NULL);
+     pthread_join( thread2, NULL); 
+	 
+     printf("Thread 1 terminou, e enviou: %d\n", param1);
+     printf("Thread 2 terminou, e enviou: %d\n", param2);
+	 
+     return 0;
+}
+
+void  *thread1_function( void *ptr )
+{ 
+     //a thread recebe o parâmtero
+     printf("Thread1, recebi %d\n", param1);
+     //a thread envia um resultado
+     param1 = 3;
+}
+
+void  *thread2_function( void *ptr )
+{
+	 printf("Thread2, recebi %d\n", param2);
+	 param2 = 4;
+}
+
+</PRE></CODE>
+
+<LI>Programa semelhante ao anterior mas os parâmetros a utilizar pelas threads são enviados através da função pthread_create. Esta função permite passar um ponteiro para uma variável que contém o parâmetro a utilizar pela thread.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+void  *thread1_function( void *ptr );
+void  *thread2_function( void *ptr );
+
+int main()
+{
+     pthread_t thread1, thread2;
+     int param1, param2;
+
+     param1 = 1;
+     param2 = 2;
+
+     //os parâmetros são enviados através da função pthread
+     //é enviado um ponteiro para o parâmetro, que é necessário fazer cast para void*
+     pthread_create( &amp;thread1, NULL, thread1_function, (void*) &amp;param1);
+     pthread_create( &amp;thread2, NULL, thread2_function, (void*) &amp;param2);
+
+     pthread_join( thread1, NULL);
+     pthread_join( thread2, NULL); 
+	 
+     printf("Thread 1 terminou, e enviou: %d\n", param1);
+     printf("Thread 2 terminou, e enviou: %d\n", param2);
+	 
+     return 0;
+}
+
+void  *thread1_function( void *ptr )
+{ 
+     //a thread recebe o ponteiro void* e deve fazer cast para o tipo original do ponteiro
+     int *pParam1 = (int*) ptr;
+     printf("Thread1, recebi %d\n", *pParam1);
+     //envia o resultado através do mesmo ponteiro 
+     *pParam1 = 3;
+}
+
+void  *thread2_function( void *ptr )
+{
+     int *pParam2 = (int*) ptr;
+     printf("Thread2, recebi %d\n", *pParam2);
+     *pParam2 = 4;
+}
+</PRE></CODE>
+
+
+<LI>Neste programa ambas as threads executam a mesma função. Para que possam realizar operações diferentes devem receber parâmetros diferentes.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+//as threads podem partilhar a mesma função
+void  *thread_function( void *ptr );
+
+int main()
+{
+     pthread_t thread1, thread2;
+     int param1, param2;
+
+     //Como partilham a mesma função deverão receber parâmetros diferentes para realizarem operações diferentes
+     param1 = 1;
+     param2 = 2;
+
+     //criação das threads com a mesma função, e envio de parâmetros diferentes a cada thread
+     pthread_create( &amp;thread1, NULL, thread_function, (void*) &amp;param1);
+     pthread_create( &amp;thread2, NULL, thread_function, (void*) &amp;param2);
+
+     pthread_join( thread1, NULL);
+     pthread_join( thread2, NULL); 
+	 
+     printf("Thread 1 terminou, e enviou: %d\n", param1);
+     printf("Thread 2 terminou, e enviou: %d\n", param2);
+	 
+     return 0;
+}
+
+void  *thread_function( void *ptr )
+{ 
+     int *pParam = (int*) ptr;
+	
+     //utilizando o parâmetro passado à função, as threads podem realizar operações diferentes
+     if( *pParam == 1 ){
+          printf("Thread1, recebi %d\n", *pParam);
+          *pParam = 3;
+     }
+     else{
+          printf("Thread2, recebi %d\n", *pParam);
+          *pParam = 4;
+     }
+}
+</PRE></CODE>
+
+</UL>
+
+
+<H2>Lançamento de Múltiplas Threads</H2>
+
+<UL>
+
+<LI>No programa seguinte são lançadas várias threads (5). Cada thread recebe o seu parâmetro numa posição diferente do vetor.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+#define THREAD_NUMBER 5
+
+void  *thread_function( void *ptr );
+
+int main()
+{
+     pthread_t threadv[ THREAD_NUMBER ]; 
+     int paramv[ THREAD_NUMBER ];
+     int i;
+
+     //criação de um número variável de threads
+     for( i = 0; i < THREAD_NUMBER; i++ ){
+          //cada thread recebe o seu parâmetro na posição do vetor que lhe está associada
+          paramv[ i ] = i;
+          pthread_create( &amp;threadv[ i ], NULL, thread_function, (void*) &amp;paramv[ i ] );
+     }
+     
+     //espera por cada uma das threads e obtenção do resultado enviado
+     for( i = 0; i < THREAD_NUMBER; i++ ){
+          pthread_join( threadv[ i ], NULL);
+          //cada thread também pode enviar o resultado do seu processamento na posição do vetor que lhe está associada
+          printf("Thread%d terminou, e enviou: %d\n", i, paramv[ i ] );
+     }
+	 
+     return 0;
+}
+
+void  *thread_function( void *ptr )
+{ 
+     int *pParam = (int*) ptr;
+     printf("Thread%d, recebi %d\n", *pParam, *pParam);
+     *pParam = 2 * (*pParam);
+}
+</PRE></CODE>
+
+<LI> Neste programa são enviados vários parâmetros a cada thread utilizando uma estrutura.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+#define THREAD_NUMBER 5
+
+//para o envio de vários dados a uma thread pode ser utilizada uma estrutura
+struct threadParams{
+     int threadId;
+     int number1;
+     int number2;
+     int result;
+};
+
+void  *thread_function( void *ptr );
+
+int main()
+{
+     pthread_t threadv[ THREAD_NUMBER ]; 
+     struct threadParams paramv[ THREAD_NUMBER ];
+     int i;
+
+     for( i = 0; i < THREAD_NUMBER; i++ ){
+          //a estrutura com os dados para a thread é preenchida
+          paramv[ i ] .threadId = i;
+          paramv[ i ] .number1 = i * 10;
+          paramv[ i ] .number2 = i;
+          //a thread criada e enviado como parâmetro um ponteiro para a estrutura  
+          pthread_create( &amp;threadv[ i ], NULL, thread_function, (void*) &amp;paramv[ i ] );
+     }
+     
+
+     for( i = 0; i < THREAD_NUMBER; i++ ){
+          pthread_join( threadv[ i ], NULL);
+          //um dos campos da estrutura pode conter o resultado do processamento da thread
+          printf("Thread%d terminou, e enviou: %d\n", i, paramv[ i ] .result);
+     }
+	 
+     return 0;
+}
+
+void  *thread_function( void *ptr )
+{ 
+     struct threadParams* pParam = (struct threadParams*) ptr;
+     printf("Thread%d, recebi dois números %d e %d que vou somar.\n", pParam->threadId, pParam->number1, pParam->number2);
+     pParam->result = pParam -> number1 + pParam -> number2;
+}
+
+
+</PRE></CODE>
+
+</UL>
+
+
+<H2>Sincronização com Mutexes</H2>
+
+<UL>
+
+<LI>Programa que cria várias threads para incrementarem um contador partilhado. Para que a solução funcione corretamente deve ser utilizado um semáforo de exclusão mútua.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;pthread.h&gt;
+
+#define THREAD_NUMBER 5
+
+void  *thread_function( void *ptr );
+//criação de um semáforo de exclusão mútua (mutex) para sincronização das threads
+pthread_mutex_t mutex1 = PTHREAD_MUTEX_INITIALIZER;
+
+int main()
+{
+     pthread_t threadv[ THREAD_NUMBER ]; 
+     int i;
+     int counter;
+
+     //cada thread vai incrementar a mesma variável
+     counter = 0;
+
+     for( i = 0; i < THREAD_NUMBER; i++ ){
+          //a variável é passada na criação da thread mas também podia ser uma variável global
+     pthread_create( &amp;threadv[ i ], NULL, thread_function, (void*) &amp;counter );
+     }
+     
+
+     for( i = 0; i < THREAD_NUMBER; i++ ){
+          pthread_join( threadv[ i ], NULL);
+          printf( "Thread%d terminou\n", i );
+     }
+	
+     printf("Valor da variável: %d\n", counter );
+	 
+     return 0;
+}
+
+void  *thread_function( void *ptr )
+{ 
+     int* pNumber = (int *) ptr;
+     //cada thread incrementa a variável 10.000 vezes
+     //sem o mutex a solução não funciona corretamente
+     for (int i = 0; i < 10000; i++ ){
+          //pthread_mutex_lock( &amp;mutex1 );
+          (*pNumber)++;
+          //pthread_mutex_unlock( &amp;mutex1 );
+     }
+}
+
+</PRE></CODE>
+
+
+</UL>
+
+
+<HR CLASS = "hrMain">
+
+<P CLASS=notes>Última revisão efectuada em 26/01/22</P>
+
+</BODY>
+
+</HTML>

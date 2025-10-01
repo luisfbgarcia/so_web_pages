@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Comandos sobre Ficheiros</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY>
+
+<H1>Comandos sobre Ficheiros</H1>
+<HR CLASS = hrMain>
+
+<P>Caracteres Especiais da Shell (Wildcards)
+<UL>
+<LI>Permitem efectuar operações sobre conjuntos de ficheiros
+<LI>* - corresponde a uma cadeia de caracteres com 0 ou mais caracteres 
+<LI>? - corresponde a qualquer caracter único
+<LI>[ ] - corresponde a um caracter de entre um conjunto indicado dentro de [ ]. Um par de caracteres separados por - corresponde a um caracter dentro dos limites indicados.
+<LI>ls *.c (lista todos os ficheiros com extensão .c)
+<LI>ls [ab]* (lista todos os ficheiros cujo nome começa por a ou por b)
+<LI>ls ??* (lista todos os ficheiros cujo nome possui pelo menos dois caracteres)
+<LI>rm *~ (apaga todos os ficheiros cujo nome termina em ~)
+</UL>
+
+<P>Exercício: Crie cinco ficheiros com os nomes fich.txt, fich1.txt, fich2.txt, fich3.txt e fich4.txt. Diga quais os ficheiros listados em cada uma das situações:
+<UL>
+<LI>ls *
+<LI>ls fich*.txt
+<LI>ls fich?.txt
+<LI>ls fich[2-4].txt
+<LI>ls fich[1,4].txt
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Visualizar Ficheiros</P>
+<UL>
+<LI>cat (mostra o conteúdo de um ficheiro)
+<LI>more (mostra o conteúdo de um ficheiro página a página ( carregar na tecla de espaços para a próxima página)
+<LI>tail (mostra as últimas n linhas de um ficheiro)
+<UL>
+<LI>tail -5 fich.txt (mostra as últimas 5 linhas)
+</UL>
+<LI>head  (mostra as primeiras n linhas de um ficheiro)
+<UL>
+<LI>head -5 (mostra as primeiras 5 linhas)
+</UL>
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Obter Informações sobre Ficheiros e Sistema de Ficheiros
+<UL>
+<LI>wc (conta o número de linhas ou caracteres de um ficheiro)
+<UL>
+<LI>wc -l fich.txt (conta o número de linhas)
+<LI>wc -c fich.txt (conta o número de caracteres)
+</UL>
+<LI>df (Indica o espaço livre em disco)
+<LI>du (Indica o espaço utilizado pela directoria corrente e suas sub-directorias)
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Procurar Ficheiros
+
+<UL>
+<LI>find (procura um ficheiro no disco)
+<UL>
+<LI>find so -name 'a*' (procura na directoria so e nas suas sub-directorias ficheiros começados por a)
+<LI>find so -name '*.c' -exec cat '{}' ';' (procura na directoria so e nas suas sub-directoria ficheiros comm extensão .c; sobre estes ficheiros executa o comando cat)
+</UL>
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Compactar e Dividir Ficheiros 
+<UL>
+<LI>gzip (compacta um ficheiro)
+<UL>
+<LI>gzip fich.txt (compacta o ficheiro fich.txt; este ficheiro é substituido pelo ficheiro compactado fich.gz)
+<LI>gzip -v fich.txt (compacta e mostra a percentagem de compactação)
+<LI>gzip * (compacta todos os ficheiros existentes na directoria actual; os ficheiros ficam compactados individualmente)
+<LI>gzip -r so (compacta os ficheiros existentes na directoria so e em todas as suas sub-directorias; os ficheiros ficam compactados individualmente)
+</UL>
+<LI>gunzip (descompacta um ficheiro)
+<UL>
+<LI>gunzip fich.gz (descompacta o ficheir fich.gz; este ficheiro é substituido pelo ficheiro descompactado fich.txt)
+<LI>gunzip * (descompacta todos os ficheiros existentes na directoria actual)
+<LI>gunzip -r so (descompacta os ficheiros existentes na directoria so e em todas as suas sub-directorias)
+</UL
+<LI>tar (cria um arquivo com um conjunto de ficheiros compactados)
+<UL>
+<LI>tar -zcvf so.tar so (cria o ficheiro so.tar com o conteúdo da directoria so e suas sub-directorias compactado; mantém os ficheiros originais descompactados   
+<LI>tar ztvf so.tar (mostra o conteúdo do arquivo so.tar)
+<LI>tar -zxvf so.tar (descompacta o conteúdo do arquivo so.tar para o disco)
+</UL>
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Permissões sobre os Ficheiros e Directorias
+<UL>
+
+<LI>Ver as permissões de um ficheiro ou directoria : ls -l 
+
+<LI>Os vários utilizadores do sistema:
+<UL>
+<LI>u - users ( permissões para o utilizador)
+<LI>g - group ( permissões para o grupo)
+<LI>o - others ( permissões para os outros)
+<LI>a - all (permissões para todos)
+</UL>
+
+<LI>As várias permissões para o acesso a um ficheiro
+<UL>
+<LI>r - permissão de leitura
+<LI>w - permissão de escrita
+<LI>x - permissão de execução
+</UL>
+
+<LI>Alterar as permissões de um ficheiro
+<UL>
+<LI>chmod (altera as permissões de acesso aos ficheiros e directorias)
+<UL>
+<LI>chmod g+w exp (atribui permissões de escrita aos utilizadores do grupo)
+</UL>
+</UL>
+
+<LI>As várias permissões para o acesso a uma directoria
+<UL>
+<LI>r - permissão de ler a directoria (listar a directoria)
+<LI>w - permissão de escrita na directoria (criar ficheiros e directorias)
+<LI>x - permissão de entrada na directoria
+</UL>
+
+<LI>Alterar as permissões de uma directoria
+<UL>
+<LI>chmod o-x se1 (retira a permissão de entrada na directoria)
+</UL>
+</UL>
+
+
+<HR CLASS = hrMain>
+
+<P CLASS=notes>Última revisão efectuada em 03/10/18</P>
+
+</BODY>
+
+</HTML>
+
+

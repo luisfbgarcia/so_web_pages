@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Comandos sobre Processos</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY>
+
+<H1>Comandos sobre Processos</H1>
+<HR CLASS = hrMain>
+
+<P>Programas e Processos</P>
+<UL>
+<LI>Um programa é uma sequência de instruções
+<LI>Um processo é um programa em execução: programa + dados + contexto de execução
+<P ALIGN=CENTER><IMG SRC="cp_im.jpg" ALT="Imagem de um processo em memória"></P>
+<LI>PID (Process Identifier) - Identificador de Processo
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Hierarquia de Processos no UNIX<P>
+<UL>
+<LI>Um processo pode criar outro processo (processo filho) através da chamada ao sistema fork, criando-se assim uma hierarquia de processos
+<P ALIGN=CENTER><IMG SRC="cp_hi.jpg" ALT="Imagem de um processo em memória"></P>
+<LI>Após a criação de um processo deve indicar-se o programa que este deve executar. Tal é efectuado através da chamada ao sistema exec.
+<LI>Em qualquer momento um processo pode passar a executar outro programa através da chamada desta função exec.
+<LI>No arranque do sistema UNIX apenas existe um processo, o processo init com PID 0
+<LI>Este processo é responsável pela criação dos vários processos que colocam o sistema em funcionamento.
+<LI>A utilização de vários processos, um para cada tarefa específica, é preferível à existencia de um programa gigante que faz tudo. 
+<LI>Esta abordagem também permite a distribuição dos vários serviços por vários computadores. 
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Execução de Comandos ou Programas na Shell<P>
+<UL>
+<LI>A shell aceita o comando
+<LI>A shell cria um novo processo (shell filha) que irá executar esse comando
+<LI>Após o témino deste comando, a shell filha também termina, e a shell fica pronta para aceitar outro comando
+<LI>Pseudocódigo em C de uma shell
+<P ALIGN=CENTER><IMG SRC="cp_sh.jpg" ALT="Pseudocódigo em C de uma shell"></P>
+<LI>Executar um comando ou programa em foreground: a shell espera que o comando ou programa termine para voltar a aceitar outro comando. Por exemplo:
+<UL>
+<LI>vi fich.txt 
+<LI>sleep 20
+</UL>
+<LI>Executar um comando em background (job): a shell não espera que o comando ou programa termine para voltar a aceitar outro comando. Por exemplo:
+<UL>
+<LI>vi fich.txt&
+<LI>sleep 20&
+</UL>
+</UL>
+
+<HR CLASS = hrSection>
+
+<P>Monitorização de Processos<P>
+<UL>
+<LI>ps (lista os vários processos que se encontram a correr no sistema)
+<UL>
+<LI>ps (mostra os processos do utilizador no terminal corrente)
+<LI>ps u (igual ao anterior mas com um formato mais completo)
+<LI>ps -a (mostra todos os processos associados a terminais)
+<LI>ps -a u (igual ao anterior mas com um formato mais completo)
+<LI>ps -A (mostra todos os processos)
+</UL>
+<LI>jobs (lista os vários processos que se encontram a correr em background no sistema)
+<LI>top (mostra informações sobre a utilização do sistema e sobre os processos que se encontram a correr; a informação é continuamente actualizada)
+<UL>
+<LI>Chamar o programa top
+<LI>Efectuar um comando que coloque alguma carga no sistema como por exemplo a ordenação de um ficheiro de texto
+</UL>
+<LI>time (mostra o tempo de execução de um comando ou programa)
+<UL>
+<LI>time sort fich.txt
+</UL>
+</UL> 
+
+<HR CLASS = hrSection>
+
+<P>Controlo da Execução dos Processos</P>
+<UL>
+<LI>Os processos são controlados através do envio de sinais
+<LI>Ctrl-C (envia o sinal SIGINT ao processo em foreground para o terminar)
+<LI>Um processo pode não terminar com este sinal
+<LI>Ctrl-Z (envia o sinal SIGSTP ao processo em foreground para o colocar parado e em background)
+<LI>kill (envia um sinal a um processo)
+<UL>
+<LI>kill -SIGINT 500 (envia o sinal SIGINT ao processo com o PID 500; este sinal termina o processo)
+<LI>kill -SIGKILL 500 (envia o sinal SIGKILL ao processo com o PID 500; este sinal mata o processo)
+<LI>kill -9 500 (igual ao anterior porque o sinal SIGKILL tem o número 9)
+<LI>Um processo é sempre obrigado a terminar com este sinal
+</UL>
+<LI>bg %n (coloca um job n suspenso em background a correr novamente)
+<LI>fg %n (coloca um job n em background a correr em foreground)
+<LI>at (executa um comando a uma determinada hora)
+<UL>
+<LI>at 18:00 &lt;enter&gt; echo "Olá Mundo!" &gt output.txt  &lt;Ctrl-D&gt;
+<LI>atq (permite visualizar os comandos agendados)
+<LI>atrm (permite remover comandos agendados) 
+</UL>
+<LI>nohup (deixa um comando em execução mesmo depois do término da sessão)
+<UL>
+<LI>nohup sleep 500&
+</UL>
+<LI>O comando sleep ficará sem um terminal associado e por isso terá de utilizar o comando ps x para o listar (lista todos os processos sem terminal associado)
+</UL>
+
+<HR CLASS = hrMain>
+
+<P CLASS=notes>Última revisão efectuada em 09/10/2018</P>
+
+</BODY>
+
+</HTML>
+

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Programação Awk</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY>
+<H1>Programação Awk</H1>
+<HR CLASS = "hrMain">
+
+<P>O filtro gawk</P>
+<UL>
+<LI>O filtro gawk é muito fexível pois pode ser programado.
+<LI>Sobre cada linha do ficheiro são efectuadas um conjunto de operações.
+<UL> 
+<LI> ls -l | gawk '{print $5" "$9}'  (por cada linha é escrito no ecrã os campos 5 e 9 separados por espaço)
+<LI> ls -l | gawk '{print NF" "$0}'  (por cada linha é escrito no ecrã a quantidade de campos da linha (NF) e a linha ($0))
+<LI>ls -l | gawk '{print $5" "$9; print "*********************"}' (por cada linha é escrito no ecrã os campos 5 e 9 seguidos de uma barra de asteriscos)
+</UL>
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Armazenamento de Programas awk em Ficheiros</P>
+
+<UL>
+<LI>As operações a executar sobre cada linha podem encontrar-se armazenadas num ficheiro.
+<LI>No ficheiro prog.awk podem ser armazenadas as seguintes operações awk:
+<PRE><CODE>
+{
+print $5" "$9;
+print "********************";
+} 
+</PRE></CODE>
+<LI>ls -l | gawk -f prog.awk (sobre cada linha da listagem executa as operações especificadas em prog.awk) 
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Directivas Begin e End</P>
+
+<UL>
+<LI>Podem ser especificadas operações a realizar apenas no inicio e fim do ficheiro.
+<LI>O programa seguinte coloca uma barra de ^ no inicio da listagem e uma barra de $ no fim da listagem:
+<PRE><CODE>
+BEGIN{
+    print "^^^^^^^^^^^^^^^^^^^^";
+}
+
+{
+print $5" "$9;
+print "********************";
+}
+
+END{
+print "$$$$$$$$$$$$$$$$$$$$";
+}
+</PRE></CODE>
+<LI>Considerando o ficheiro vendas.txt com o seguinte conteúdo:
+<PRE><CODE>
+cliente localidade      produto montante
+X       Beja            xx      2000
+Y       Serpa           yy      3000
+Z       Lisboa          zz      4000  
+K       Beja            kk      1000  
+W	Beja		YY	2000
+</PRE></CODE>
+<LI>O seguinte programa awk conta o número de linhas existentes no ficheiro. Neste programa é utilizada uma variável numérica que denominámos i. Como pode verificar não é necessário declarar a variável.
+<PRE><CODE>
+BEGIN{
+    i = 0;
+}
+ 
+{
+    i++;
+}
+ 
+END{
+    print "O numero de linhas e " i;
+}            
+</PRE></CODE>
+<LI>cat vendas.txt | gawk -f prog.awk (executa o programa anterior sobre o ficheiro vendas.txt; o ficheiro é passado através do pipe)
+<LI>gawk -f prog.awk vendas.txt (igual ao anterior mas o ficheiro é fornecido como parâmetro ao gawk)
+
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Condições sobre as linhas a processar. Operadores de comparação.</P>
+
+<UL>
+<LI>Podem ser seleccionadas quais as linhas sobre as quais são efectuadas as operações
+<LI>O programa seguinte conta o número de linhas cujo campo localidade é Beja
+<PRE><CODE>
+BEGIN{
+    i = 0;
+}
+
+$2 == "Beja" {
+    i++;
+}
+
+END{
+    print "O numero de linhas com o segundo campo igual a Beja e " i;
+}
+</PRE></CODE>
+<LI>Outros operadores que podem ser utilizados: <, >, <=, >=, !=
+<LI>Também podem ser utilizadas expressões regulares na selecção das linhas a processar.
+<LI>No programa seguinte apenas são processadas as linhas relativas ao produtos xx, quer este esteja escrito em minúsculas ou maiúsculas.
+<PRE><CODE>
+BEGIN{
+    i = 0;
+}
+
+$3 ~ /[Xx][Xx]/ {
+    i++;
+}
+
+END{
+    print "O numero de produtos xx e " i;
+}
+</PRE></CODE>
+<LI>Nesta situação o operador ~ significa: verifica a expressão regular; o operador !~ significa: não verifica a expressão regular; as expressões regulares devem ser colocadas entre duas barras /.
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Operadores Aritméticos</P>
+<UL>
+<LI>Podem ser realizadas várias operações artiméticas:
+<UL>x^y (x levantado à potência de y)
+<LI>x%y (o resto da divisão de x por y)
+<LI>x+y (adiciona x a y)
+<LI>x-y (subtrai y de x)
+<LI>x*y (multiplica x por y)
+<LI>x/y (divide x por y)
+<LI>-y (nega y)
+<LI>++y (incrementa e utiliza o valor de y)
+<LI>y++ (utiliza o valor de y e incrementa)
+<LI>--y (decrementa e utiliza o valor de y)
+<LI>y-- (utiliza o valor de y e decrementa)
+<LI>x=y (iguala x a y)
+</UL> 
+<LI>O gawk também disponibiliza algumas funções matemáticas:
+<UL>
+<LI>cos(x) (coseno de x)
+<LI>sin(x) (seno de x)
+<LI>rand() (devolve um número aleatório entre 0 e 1)
+<LI>srand(x) (inicializa o gerador de números aleatórios)
+<LI>...
+</UL>
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Variáveis do tipo string</P>
+
+<UL>
+<LI>Para além das variáveis numéricas também podem ser utilizadas variáveis do tipo string. Tal como as anteriores estas variáveis não necessitam de ser declaradas. 
+<LI>Existem várias operações para a manipulação de strings
+<UL>
+<LI>length(string) (devolve o tamanho da string)
+<LI>match(string, expressão) (verifica se a string verifica a expressão regular e)
+<LI>printf(formato, variáveis) (escreve as variáveis no ecrã utilizando o formato indicado)
+<LI>split(string, vector, separador) (divide as string em várias partes utilizando o separador indicado e guarda cada uma destas partes numa posição do vector)
+<LI>tolower(string) (devolve a string em letras minúsculas)
+<LI>toupper(string) (devolve a string em letras maiúsculas)
+<LI>gsub(expressão, string, string_alterar) (sempre que encontra a expressão regular na string_alterar substitui a sequência de caracteres que verifica a expressão por string)
+<LI>...
+</UL>
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Vectores Associativos</P>
+
+<UL>
+<LI>O gawk disponibiliza um tipo de vectores que normalmente não se encontram noutras linguagens de programação. Normalmente cada posição de um vector é refereciada através de um número. No gawk uma posição também pode ser referenciada por uma palavra, ou seja os indices de um vector podem ser números ou palavras.
+<LI>O programa seguinte calcula o montante de vendas efectuado em cada localidade
+<PRE><CODE>
+BEGIN{
+    vector_vendas["Beja"] = 0;
+    vector_vendas["Lisboa"] = 0;
+    vector_vendas["Serpa"] = 0;
+}
+
+{
+    vector_vendas[$2] += $4;
+}
+
+END{
+    print "Beja " vector_vendas["Beja"];
+    print "Lisboa " vector_vendas["Lisboa"];
+    print "Serpa " vector_vendas["Serpa"];
+}
+</PRE></CODE>
+</UL>
+
+
+<HR CLASS = "hrSection">
+
+<P>Variáveis Pré-definidas</P>
+
+<UL>
+<LI>Existem também algumas variáveis pré-definidas no gawk. No inicio já referimos uma a NF (Number of Fields). 
+Algumas destas variáveis fornecem-nos informações, como por exemplo a NF, outras permitem-nos alterar o 
+funcionamento do gawk. Por exemplo se igualarmos a variavel pre-definida RS (Regist Separator) a ' ' entao o 
+gawk ira processar uma palavra de cada vez. O gawk processa uma linha de cada vez porque por defeito a variavel 
+RS e igual a \n. Da mesma forma podemos alterar a variável FS (Field Separator) para acedermos aos vários campos do registo lido. O acesso a estes campos é efectuado  através das variáveis $1, $2, $3, ...   
+</UL>
+
+
+<HR CLASS = "hrSection">
+
+<P>Instruções para Fluxo de Controlo</P>
+
+<UL>
+<LI>O gawk também disponibiliza instruções para o controlo do fluxo do programa: if, for, while e do...while.
+<LI>O programa anterior é melhorado através da utilização destas intruções:
+<PRE><CODE>
+BEGIN{
+}
+
+{
+    if( $2 in vector_vendas )
+	vector_vendas[ $2 ] += $4;
+    else
+	vector_vendas[ $2 ] = $4;
+	
+}
+
+END{
+    for ( i in vector_vendas )
+	print i " " vector_vendas[ i ];
+}
+</PRE></CODE>
+</UL>
+
+<HR CLASS = "hrSection">
+
+<P>Exemplo</P>
+<UL>
+<LI>O programa seguinte utiliza várias funcionalidades do gawk para contar o número de ocorrências de cada palavra num ficheiro de texto. Neste programa é definida uma função. Este programa foi utilizado na criação do ficheiro de palavras do Sistema de Comunicação Aumentativa e Alternativa "Eugénio - O Génio das Palavras".
+<PRE><CODE>
+
+#Funcao que coloca uma palavra em minusculas. As letras maiusculas acentuadas
+#do Portugues tambem sao convertidas.
+function PortugueseToLower( s ){
+
+  ls = tolower( s );
+
+  gsub( "Á", "á", ls ); #Ža
+  gsub( "É", "é", ls ); #Že
+  gsub( "Í", "í", ls ); #Ži
+  gsub( "Ó", "ó", ls ); #Žo
+  gsub( "Ú", "ú", ls ); #Žu  
+  gsub( "À", "à", ls ); #`a
+  gsub( "Â", "â", ls ); # ^a
+  gsub( "Ê", "ê", ls ); #^e
+  gsub( "Ô", "ô", ls ); #^o
+  gsub( "Ã", "ã", ls ); #~a
+  gsub( "Õ", "õ", ls ); #~o
+  gsub( "Ç", "ç", ls ); # ,c
+  
+  return ls;
+}
+
+BEGIN{
+  #Caracteres que separam as palavras
+  RS="[ \n\t,.«»:)(;/?\"!]+";
+}
+
+#Para ser considerada palavra tem de ser constituida por os caracteres indicados && nao conter dois travessoes seguidos 
+( $0 ~ /^[-A-Za-záéíóúÁÉÍÓÚàÀâÂêÊôÔãÃõÕçÇ]+$/ ) && ( $0 !~ /\-\-/) {
+  palavra = PortugueseToLower( $0 );
+  
+  if( palavra in tabelaOcorrencias )
+    tabelaOcorrencias[ palavra ] ++;
+  else
+    tabelaOcorrencias[ palavra ] = 1;
+}
+
+END{
+  for( palavra in tabelaOcorrencias )
+    print palavra, tabelaOcorrencias[ palavra ];
+}
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrMain">
+
+<P CLASS=notes>Última revisão efectuada em 28/10/18</P>
+
+</BODY>
+
+</HTML>
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Introdução à Programação Sistema com a Linguagem C</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY TEXT="#000000" BGCOLOR="#FFFFFF">
+<H1>Introdução à Programação Sistema com a Linguagem C</H1>
+
+<HR CLASS = "hrMain">
+
+<H2>O Primeiro Programa</H2>
+
+<UL>
+
+<LI>Olá Mundo. Programa que escreve no ecrã a mensagem "Ola Mundo!".
+
+<PRE><CODE>
+  #include &lt;stdio.h&gt;
+
+  int main(){
+
+    printf( "Ola Mundo!\n" );
+
+    return 0;
+}
+</PRE></CODE>
+
+
+<HR CLASS = "hrSection">
+
+<H2>Strings</H2>
+
+<UL>
+
+<LI>Declaração de uma string e a função strcpy.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX_PAL 20
+
+int main(){
+	char palavra[ MAX_PAL ];
+
+	strcpy( palavra, "Olá Mundo!" );
+	printf( "%s\n", palavra );
+	
+	return 0;
+}
+</PRE></CODE>
+
+<LI>Leitura de uma string a partir do teclado.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX_PAL 20
+
+int main(){
+  	char palavra[ MAX_PAL];
+
+	printf( "Introduza uma palavra:\n" );
+	scanf( "%s", palavra );
+	printf( "%s\n", palavra );
+  
+  return 0;
+}
+
+</PRE></CODE>
+
+
+<LI>A função strcmp.Programa que verifica se duas strings são iguais.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX_PAL 20
+
+int main(){
+	char palavra1[ MAX_PAL ];
+	char palavra2[ MAX_PAL ];
+	
+	printf( "Introduza uma palavra:\n" );
+	scanf( "%s", palavra1 );
+	printf( "Introduza outra palavra:\n" );
+	scanf( "%s", palavra2 );
+	
+	if( strcmp( palavra1, palavra2 ) == 0 )
+		printf( "São iguais!\n" );
+	else
+		printf( "São diferentes!\n" );
+
+	return 0;
+}
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrSection">
+
+<H2>Linha de Comando</H2>
+
+<UL>
+
+<LI>Programa que verifica se os dois argumentos passados na linha de comando são iguais.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main( int argc, char *argv[] ){
+
+	setlocale( LC_ALL, "Portuguese" );
+	
+	if( strcmp(argv[1], argv[2]) == 0 )
+		printf( "Sao iguais!\n" );
+	else
+		printf( "Sao diferentes!\n" );
+  
+  return 0;  
+}
+</PRE></CODE>
+
+
+<LI>A funcao atoi.Programa que multiplica os números fornecidos como argumentos na linha de comando.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]){
+	int produto, i;
+
+	produto = 1;
+	for( i = 1; i < argc; i++ )
+		produto = produto * atoi( argv[i] );
+	
+	printf( "O produto e %d\n", produto );
+  
+  return 0;
+}
+</PRE></CODE>
+
+</UL>
+
+<LI>Programa que mostra os vários argumentos passados na linha de comando. 
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+int main( int argc, char *argv[] ){
+	int i;
+
+	for( i = 0; i < argc; i++ )
+		printf( "Argumento %d: %s\n", i, argv[i] );
+  
+  return 0; 
+}
+</PRE></CODE>
+
+<HR CLASS = "hrSection">
+
+<H2>Ponteiros</H2>
+
+<UL>
+
+<LI>Utilização de variáveis simples. Este programa multiplica dois números.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+int main(){
+	int numero1;
+	int numero2;
+	int produto;
+
+	numero1 = 10;
+	numero2 = 5;
+	produto = numero1 * numero2;
+	printf( "%d x %d = %d\n", numero1, numero2, produto );
+
+	return 0;
+}
+</PRE></CODE>
+
+
+<LI>Introdução aos ponteiros. Este programa efectua o cálculo do programa anterior mas agora utilizando ponteiros para as variáveis que armazenam os números.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+int main(){
+	int numero1, numero2, produto;
+	int *p1, *p2, *p3;
+
+	p1 = &amp;numero1;
+	p2 = &amp;numero2;
+	p3 = &amp;produto;
+	*p1 = 10;
+	*p2 = 5;
+	*p3 = *p1 * *p2;
+	printf( "%d x %d = %d\n", *p1, *p2, *p3 );
+
+	return 0;
+}
+</PRE></CODE>
+
+
+<LI>Ponteiros na função scanf. Este programa recebe dois números do utilizador 
+e em seguida multiplica-os.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+int main(){
+	int numero1, numero2, produto;
+
+	printf( "Indique o primeiro número:" );
+	scanf( "%d", &amp;numero1 ); 
+	printf( "Indique o segundo número:" );
+	scanf( "%d", &amp;numero2 ); 
+	produto = numero1 * numero2;
+	printf( "%d x %d = %d\n", numero1, numero2, produto );
+
+	return 0;
+}
+</PRE></CODE>
+
+
+<LI>Ponteiros e passagem por referência numa função. Neste programa a 
+multiplicação de dois numeros é efectuada através de uma função.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+void Mult( int numero1, int numero2, int *pProduto ){ 
+  *pProduto = numero1 * numero2;
+}
+
+int main(){
+	int numero1, numero2, produto;
+
+	printf( "Indique o primeiro número: " );
+	scanf( "%d", &amp;numero1 ); 
+	printf( "Indique o segundo número: " );
+	scanf( "%d", &amp;numero2 ); 
+	Mult( numero1, numero2, &amp;produto );
+	printf( "%d x %d = %d\n", numero1, numero2, produto );
+
+	return 0;
+}
+</PRE></CODE>
+
+<LI>Strings dinâmicas. O programa seguinte cria duas strings. A string palavra1 tem espaço reservado quando o programa arranca (20 caracteres) mas 
+a string palavra2 não. A reserva do espaço para a string palavra2 é efectuada com a função malloc durante a execução do programa (runtime). No final é necessária a libertação deste espaço 
+com a chamada da função free. O programa compara o conteúdo destas strings. 
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;malloc.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX_PAL 20
+
+int main(){
+	char palavra1[ MAX_PAL ];
+	char *palavra2;
+
+	palavra2 = (char *) malloc( MAX_PAL ); /*alocação de 20 caracteres para a string*/
+	
+	printf( "Introduza uma palavra:\n" );
+	scanf( "%s", palavra1 );
+	printf( "Introduza outra palavra:\n" );
+	scanf( "%s", palavra2 );
+	
+	if( strcmp( palavra1, palavra2 ) == 0 )
+		printf( "São iguais!\n" );
+	else
+		printf( "São diferentes!\n" );
+
+	free( palavra2 ); /*libertação do espaço anteriormente requerido para a string*/
+  
+	return 0;
+}
+
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrSection">
+
+<H2>Tabelas</H2>
+
+<UL>
+
+<LI>Percorrer uma tabela. Neste programa é calculado o produto dos elementos de uma tabela.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+#define MAX_NUM 20
+
+int main(){
+	int tabelaNumeros[ MAX_NUM ];
+	int quantidadeNumeros;
+	int produto;
+	int i;
+		
+	/*Leitura dos números*/
+	printf( "Indique a quantidade de números: " );
+	scanf( "%d", &amp;quantidadeNumeros ); 
+	for( i = 0; i &lt; quantidadeNumeros; i++ ){
+		printf( "Indique o numero %d: ", i );
+		scanf( "%d", &amp;tabelaNumeros[ i ] ); 
+	}
+	
+	/*Calculo do produto dos números*/
+	produto = 1;
+	for( i = 0; i &lt; quantidadeNumeros; i++ )
+		produto = produto * tabelaNumeros[ i ];
+	printf( "O produto total é %d\n", produto );
+
+	return 0;
+}
+</PRE></CODE>
+
+</UL>
+
+<HR CLASS = "hrSection">
+
+<H2>Estruturas</H2>
+
+<UL>
+
+<LI>Tabelas de estruturas. Neste programa é criada uma estrutura com dois campos: tabela (tabela de inteiros) e quantidade (inteiro). Neste último campo é armazenada a quantidade de números existentes na tabela. Em seguida é calculado o produto dos elementos da tabela.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+#define MAX_NUM 20
+
+struct Numeros
+{ 
+  int tabela[ MAX_NUM ];
+  int quantidade;
+};
+
+int main(){
+	struct Numeros tabelaNumeros;
+	int i;
+	int produto;
+
+	/*Leitura dos números*/
+	printf( "Indique a quantidade de números:" );
+	scanf( "%d", &amp;tabelaNumeros.quantidade );
+	for( i = 0; i &lt; tabelaNumeros.quantidade; i++ ){
+		printf( "Indique o numero %d:", i );
+		scanf( "%d", &amp;tabelaNumeros.tabela[i] ); 
+	}
+
+	/*Calculo do produto dos números*/
+	produto = 1;
+	for( i = 0; i &lt; tabelaNumeros.quantidade; i++ )
+		produto = produto * tabelaNumeros.tabela[i];
+	printf( "O produto dos numeros é %d\n",produto );
+
+	return 0;
+}
+</PRE></CODE>
+
+
+<LI>Desreferenciação. Neste programa são utilizadas duas funções para a realização das duas 
+operações anteriores (função para a entrada dos números na tabela e função para o cálculo do produto dos números). 
+Como a estrutura com a tabela é passada por referência em ambos os casos, o acesso a esta é efectuado 
+através de um ponteiro. Com o operador -> é possível aceder a cada um dos campos da estrutura.</LI>
+ 
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+#define MAX_NUM 20
+
+struct Numeros{ 
+  int tabela[ MAX_NUM ];
+  int quantidade;
+};
+
+void LerNumeros( struct Numeros *pTabelaNumeros ){
+	int i;
+  
+	printf( "Indique a quantidade de números:" );
+	scanf( "%d", &amp;pTabelaNumeros-&gt;quantidade );  
+	for( i = 0; i&lt;pTabelaNumeros-&gt;quantidade; i++ ){
+		printf( "Indique o número %d:", i );
+		scanf( "%d", &amp;pTabelaNumeros-&gt;tabela[ i ] ); 
+	}
+}
+
+void MultiplicarNumeros(struct Numeros *pTabelaNumeros, int *pProduto)
+{
+	int i;
+  
+	*pProduto=1; 
+	for( i = 0; i &lt; pTabelaNumeros-&gt;quantidade; i++)
+		*pProduto = *pProduto * pTabelaNumeros-&gt;tabela[i];
+}
+
+int main(){
+	struct Numeros tabelaNumeros;
+	int produto;
+
+	LerNumeros( &amp;tabelaNumeros );
+	MultiplicarNumeros( &amp;tabelaNumeros, &amp;produto );
+	printf( "O produto total é %d\n", produto );
+
+	return 0;
+}
+</PRE></CODE>
+
+<LI>Programa igual ao anterior mas agora com as funções LerNumeros e MultiplicarNumeros definidas abaixo da função main. É necessário colocar o protótipo (cabeçalho) destas funções antes da main como aviso de que estarão definidas mais abaixo.</LI>
+ 
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+
+#define MAX_NUM 20
+
+struct Numeros{ 
+  int tabela[ MAX_NUM ];
+  int quantidade;
+};
+
+void LerNumeros( struct Numeros *pTabelaNumeros ); /*protótipo da função LerNumeros*/
+void MultiplicarNumeros(struct Numeros *pTabelaNumeros, int *pProduto); /*protótipo da função MultiplicarNumeros*/
+
+int main(){
+	struct Numeros tabelaNumeros;
+	int produto;
+
+	LerNumeros( &amp;tabelaNumeros );
+	MultiplicarNumeros( &amp;tabelaNumeros, &amp;produto );
+	printf( "O produto total é %d\n", produto );
+  
+	return 0;
+}
+
+void LerNumeros( struct Numeros *pTabelaNumeros ){
+	int i;
+  
+	printf( "Indique a quantidade de números:" );
+	scanf( "%d", &amp;pTabelaNumeros-&gt;quantidade );  
+	for( i = 0; i&lt;pTabelaNumeros-&gt;quantidade; i++ ){
+		printf( "Indique o número %d:", i );
+		scanf( "%d", &amp;pTabelaNumeros-&gt;tabela[ i ] ); 
+	}
+}
+
+void MultiplicarNumeros(struct Numeros *pTabelaNumeros, int *pProduto)
+{
+	int i;
+  
+	*pProduto=1; 
+	for( i = 0; i &lt; pTabelaNumeros-&gt;quantidade; i++)
+		*pProduto = *pProduto * pTabelaNumeros-&gt;tabela[i];
+}
+
+</PRE></CODE>
+
+</UL>
+
+
+<HR CLASS = "hrMain">
+
+<P CLASS=notes>Última revisão efectuada em 28/11/18</P>
+
+</BODY>
+
+</HTML>
+
+

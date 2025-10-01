@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<HTML lang="pt"> 
+
+<HEAD>
+<META charset="utf-8"/>
+<TITLE>Família de Funções Exec</TITLE>
+<LINK REL=STYLESHEET TYPE="text/css" HREF="discipl.css">
+</HEAD>
+
+<BODY TEXT="#000000" BGCOLOR="#FFFFFF">
+<H1>Família de Funções Exec</H1>
+
+<HR CLASS = "hrMain">
+
+<UL>
+
+<LI>A familia de funções exec permite a um processo executar um programa como se este fosse chamado pela linha de comando. Uma destas funções é  execlp, à qual deve ser fornecido o nome do programa e a lista de argumentos. Esta lista deve terminar com (char *) NULL. Quando um processo chama uma das funções exec ele troca de programa (não é uma chamada de função!) e nunca mais retorna ao programa original. No exemplo seguinte é executado o comando ls -l. Como se pode verificar a instrução printf nunca será executada. 
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main(){
+  
+  execlp( "ls", "ls", "-l", (char *) NULL);
+  
+  printf("Esta instrução nunca será executada!\n");
+  
+  return 0;
+}
+</PRE></CODE>
+
+
+<LI>Se o programa for executado por um processo filho, o processo pai pode continuar a realizar outras operações.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main(){
+  int i,pid, childPid;
+  
+  pid=fork();
+  if( pid == 0 ){
+
+    execlp( "ls", "ls", "-l", (char *) NULL);
+
+  }
+  else{
+
+    wait(&childPid);
+
+    printf("Programa executado! Posso continuar...\n");
+  }
+  
+  return 0;
+}
+</PRE></CODE>
+
+
+<LI>A função execvp permite que a lista de argumentos seja fornecida através de um vector. Desta forma a quantidade de argumentos pode ser variável.
+
+<PRE><CODE>
+#include &lt;stdio.h&gt;
+#include &lt;sys/types.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX_ARGS 100
+
+int main(){
+  int i,pid, childPid;
+  char *argumentsVector[MAX_ARGS];
+
+  //Guarda o primeiro argumento no vetor
+  argumentsVector[0] = (char *) malloc(3);
+  strcpy(argumentsVector[0], "ls");
+
+  //Guarda o segundo argumento no vetor
+  argumentsVector[1] = (char *) malloc(3);
+  strcpy(argumentsVector[1], "-l");
+
+  //Termina a lista de argumentos
+  argumentsVector[2] = (char *) NULL;
+  
+  pid=fork();
+  if( pid == 0 ){
+
+    execvp( argumentsVector[0], argumentsVector);
+
+  }
+  else{
+
+    wait(&childPid);
+
+    printf("Programa executado! Posso continuar...\n");
+
+  }
+  
+  return 0;
+}
+</PRE></CODE>
+
+
+</UL>
+
+<HR CLASS = "hrMain">
+
+<P CLASS=notes>Última revisão efectuada em 01/10/20</P>
+
+</BODY>
+
+</HTML>
